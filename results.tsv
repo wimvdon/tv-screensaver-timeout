@@ -1,0 +1,41 @@
+OK	setup	opens	shows Permission needed after 6 s	setup-opens.png
+OK	setup	command	shows appops set to.wim.screensavertimeout.debug WRITE_SETTINGS allow after 6 s	setup-command.png
+OK	setup	buttons	shows Open settings after 4 s	setup-buttons.png
+OK	setup	check-again	selected Check again	setup-check-again.png
+OK	setup	still-needed	shows Permission needed after 4 s	setup-still-needed.png
+OK	grant	check-again	selected Check again	grant-check-again.png
+OK	grant	settings-shown	shows Start screensaver after after 5 s	grant-settings-shown.png
+OK	grant	default-one-minute	shows starts after 1 minute after 4 s	grant-default-one-minute.png
+OK	grant	philips-note	shows Philips screensaver starts after about 2 minutes after 4 s	grant-philips-note.png
+OK	grant	tv-has-one-minute	screen_off_timeout is 60000	
+OK	choices	thirty	selected 30 seconds	choices-thirty.png
+OK	choices	shows-thirty	shows starts after 30 seconds after 4 s	choices-shows-thirty.png
+OK	choices	tv-has-thirty	screen_off_timeout is 30000	
+OK	choices	ninety	selected 90 seconds	choices-ninety.png
+OK	choices	shows-ninety	shows starts after 90 seconds after 4 s	choices-shows-ninety.png
+OK	choices	tv-has-ninety	screen_off_timeout is 90000	
+OK	choices	one-minute	selected 1 minute	choices-one-minute.png
+OK	choices	shows-one-minute	shows starts after 1 minute after 5 s	choices-shows-one-minute.png
+OK	choices	tv-has-one-minute	screen_off_timeout is 60000	
+OK	choices	ninety-again	selected 90 seconds	choices-ninety-again.png
+OK	choices	ninety-again-shown	shows starts after 90 seconds after 4 s	choices-ninety-again-shown.png
+OK	keep	put-back	shows starts after 90 seconds after 4 s	keep-put-back.png
+OK	keep	tv-has-ninety	screen_off_timeout is 90000	
+OK	keep	switch-off	selected Keep this setting	keep-switch-off.png
+OK	keep	left-alone	shows starts after 2 minutes after 5 s	keep-left-alone.png
+OK	keep	tv-keeps-two-minutes	screen_off_timeout is 120000	
+OK	restore	offers-restore	shows Back to 30 minutes after 4 s	restore-offers-restore.png
+OK	restore	restore	selected Restore the TV	restore-restore.png
+OK	restore	shows-original	shows starts after 30 minutes after 4 s	restore-shows-original.png
+OK	restore	tv-has-original	screen_off_timeout is 1800000	
+OK	restore	restore-gone	no longer shows Restore the TV	restore-restore-gone.png
+OK	dutch	opens	shows Screensaver starten na after 4 s	dutch-opens.png
+OK	dutch	keep	shows Instelling vasthouden after 5 s	dutch-keep.png
+OK	dutch	current	shows start na 30 minuten after 4 s	dutch-current.png
+OK	dutch	setup	shows Toestemming nodig after 4 s	dutch-setup.png
+OK	dutch	setup-button	shows Opnieuw controleren after 4 s	dutch-setup-button.png
+OK	large-text	opens	shows Start screensaver after after 4 s	large-text-opens.png
+OK	large-text	one-minute	selected 1 minute	large-text-one-minute.png
+OK	large-text	chosen	screen_off_timeout is 60000	
+OK	health	crashes	no crash or freeze in logcat	
+OK	health	running	the app still runs	
