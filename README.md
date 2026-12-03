@@ -53,6 +53,12 @@ Every pull request builds a **debug APK**:
    `adb shell appops set to.wim.screensavertimeout.debug WRITE_SETTINGS allow`
    (the app shows the exact command).
 
+For a change that is hard to judge from unit tests (the remote's keys, which item has the focus,
+the permission step), the **Emulator tests** run the app on an Android TV emulator and keep a
+screenshot of every step. They only run when started: **Actions › Emulator tests › Run workflow**,
+pick the pull request's branch (or ask Claude to start them). The screenshots are on the branch
+`emulator-results/<branch>`, linked as "Results" in the run's summary.
+
 The debug app installs **next to** the released app, so you will see two icons with the same name.
 Uninstall the debug one when you're done testing. Only one of them should have **Keep this setting**
 on, or they each set their own value.
@@ -235,7 +241,8 @@ Requirements: JDK 21 and the Android SDK (or Android Studio). Common commands:
 ```sh
 ./gradlew testDebugUnitTest lintDebug                 # what every change must pass (CI builds the APKs)
 ./gradlew assembleRelease                              # minified release build (unsigned without keystore.properties)
-python3 -m unittest discover -s scripts/tests          # tests for the release scripts
+python3 -m unittest discover -s scripts/tests          # tests for the scripts
+bash scripts/emulator-flows.sh                         # emulator tests, with one Android TV emulator running (docs/testing.md)
 ./gradlew installDebug                                 # install on a connected phone/emulator
 ```
 
