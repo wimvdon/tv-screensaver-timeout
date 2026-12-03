@@ -282,7 +282,8 @@ adb shell appops set "$PKG" WRITE_SETTINGS allow
 start_app
 check_text opens "Start screensaver after" 20
 check_open one-minute "1 minute"
-check_text chosen "starts after 1 minute" 5
+# The status line scrolls off the top with the biggest text, so read the TV's value instead.
+check_setting chosen screen_off_timeout 60000
 adb shell settings put system font_scale 1.0
 adb shell settings put system screen_off_timeout 1800000
 
