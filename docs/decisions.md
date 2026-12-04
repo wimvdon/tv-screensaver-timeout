@@ -2,6 +2,24 @@
 
 Newest first. Add an entry for every notable choice: what was decided, why, and what was rejected.
 
+## 2026-12-04: The look: two columns, a header card, a pill and grouped tiles
+
+The owner prefers the look of the Assistant app's settings (grouped rounded tiles on a tone above
+the background, a bold title, a coloured pill for the main switch, an illustrated header) and asked
+for it in this app too, so his apps look like one family. He approved mockups of the main screen
+and the setup state before the code was written. It is adapted to a TV instead of copied from a
+phone: two columns that fit a 16:9 screen without scrolling (the app's name, header card, pill and
+version on the left; the choices on the right), always dark, and the remote's focus as the only
+filled primary colour on the screen. `docs/design.md` has the details. The screen keeps the same
+texts and actions; one string was added (the label above the large time in the header card).
+With text larger than 1.3× the columns become one scrolling column, because a TV can't scroll to
+something that takes no focus. No new dependency: TV Material's `ListItem`, `Surface` and `Button`
+with this app's colours and shapes (`ui/theme/Tiles.kt`). The emulator flows gained checks for
+moving between the columns. Rejected: the phone layout as it is (one long centred list wastes a
+TV's width and hides the switch below the choices), a card per row with its own outline (noisier
+at a distance than tiles that share a group), and a different accent for the selected choice (two
+filled colours compete with the focus).
+
 ## 2026-12-04: No shared DESIGN.md; this app's decisions stay in this app
 
 `DESIGN.md` was a copy of design rules shared with the sibling apps, and choices made while

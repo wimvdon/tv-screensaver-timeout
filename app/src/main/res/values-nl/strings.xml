@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Screensaver Timeout</string>
     <string name="now_starts_after">De Google TV-screensaver start na %1$s.</string>
+    <string name="now_starts_label">Google TV-screensaver start na</string>
     <string name="current_unknown">De tv geeft niet door wanneer de screensaver start.</string>
     <string name="philips_note">De Philips-screensaver start na ongeveer 2 minuten.</string>
     <string name="section_start_after">Screensaver starten na</string>

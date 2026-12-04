@@ -14,7 +14,8 @@ sealed interface DurationParts {
             when {
                 ms == null || ms <= 0 -> Unknown
                 ms % 60_000 == 0 -> Minutes(ms / 60_000)
-                else -> Seconds((ms + 500) / 1_000)
+                // In Long: a TV set to "never" reports the largest Int, and adding to that would wrap around.
+                else -> Seconds(((ms + 500L) / 1_000).toInt())
             }
     }
 }

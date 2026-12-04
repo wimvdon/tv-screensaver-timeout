@@ -155,6 +155,18 @@ check_open() {
   fi
 }
 
+# check_focus STEP LABEL [KEY]: moves to the item showing LABEL, without pressing OK on it.
+check_focus() {
+  local step=$1 label=$2 pressed=${3:-KEYCODE_DPAD_DOWN}
+  if focus_on "$label" "$pressed" 3; then
+    shot "$FLOW-$step"
+    result OK "$step" "$label has the focus" "$FLOW-$step.png"
+  else
+    shot "$FLOW-$step-missing"
+    result FAIL "$step" "$label never got the focus" "$FLOW-$step-missing.png"
+  fi
+}
+
 # check_setting STEP KEY EXPECTED: Android's system setting KEY (read with `settings get system`) has this value.
 check_setting() {
   local value
@@ -241,8 +253,12 @@ adb shell settings put system screen_off_timeout 120000
 start_app
 check_text put-back "starts after 90 seconds" 15
 check_setting tv-has-ninety screen_off_timeout 90000
+# The switch is the pill in the left column: left from the choices reaches it, right goes back
+# to the first choice.
+check_focus switch-reached "Keep this setting" KEYCODE_DPAD_LEFT
+check_focus back-to-choices "30 seconds" KEYCODE_DPAD_RIGHT
 # Off: the TV's own value is left alone.
-check_open switch-off "Keep this setting"
+check_open switch-off "Keep this setting" KEYCODE_DPAD_LEFT
 adb shell settings put system screen_off_timeout 120000
 start_app
 check_text left-alone "starts after 2 minutes" 15
@@ -275,7 +291,8 @@ check_text setup-button "Opnieuw controleren" 5
 adb shell cmd locale set-app-locales "$PKG" --locales ""
 
 # ------------------------------------------------------------------ largest text
-# With the biggest font size the remote still reaches the choices.
+# With the biggest font size the two columns become one scrolling column, and the remote still
+# reaches the choices.
 FLOW=large-text
 adb shell settings put system font_scale 2.0
 adb shell appops set "$PKG" WRITE_SETTINGS allow

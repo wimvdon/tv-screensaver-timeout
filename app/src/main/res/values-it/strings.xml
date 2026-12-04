@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Screensaver Timeout</string>
     <string name="now_starts_after">Il salvaschermo di Google TV parte dopo %1$s.</string>
+    <string name="now_starts_label">Il salvaschermo di Google TV parte dopo</string>
     <string name="current_unknown">Il televisore non indica quando parte il salvaschermo.</string>
     <string name="philips_note">Il salvaschermo Philips parte dopo circa 2 minuti.</string>
     <string name="section_start_after">Avvia il salvaschermo dopo</string>

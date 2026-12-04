@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Header illustration of the setup state: a TV showing a lock. The app is always dark, so the
+     colours are the dark scheme's own. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="132dp"
+    android:height="104dp"
+    android:viewportWidth="132"
+    android:viewportHeight="104">
+    <path
+        android:fillColor="#FF141318"
+        android:pathData="M14,4h104a10,10 0 0 1 10,10v60a10,10 0 0 1 -10,10H14a10,10 0 0 1 -10,-10V14a10,10 0 0 1 10,-10z"
+        android:strokeColor="#FF938F99"
+        android:strokeWidth="2.5" />
+    <path
+        android:pathData="M46,98h40M66,84v14"
+        android:strokeColor="#FF938F99"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+    <group
+        android:translateX="48"
+        android:translateY="22">
+        <path
+            android:pathData="M9,16v-5a9,9 0 0 1 18,0v5"
+            android:strokeColor="#FFCDBDFF"
+            android:strokeWidth="4" />
+        <path
+            android:fillColor="#FFCDBDFF"
+            android:pathData="M7,16h22a5,5 0 0 1 5,5v16a5,5 0 0 1 -5,5H7a5,5 0 0 1 -5,-5V21a5,5 0 0 1 5,-5z" />
+        <path
+            android:fillColor="#FF141318"
+            android:pathData="M14.5,29a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z" />
+    </group>
+</vector>

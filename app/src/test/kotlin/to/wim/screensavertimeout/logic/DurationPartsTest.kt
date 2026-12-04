@@ -23,6 +23,11 @@ class DurationPartsTest {
     }
 
     @Test
+    fun `the largest value a TV can report stays positive`() {
+        assertEquals(DurationParts.Seconds(2_147_484), DurationParts.of(Int.MAX_VALUE))
+    }
+
+    @Test
     fun `missing or impossible values are unknown`() {
         assertEquals(DurationParts.Unknown, DurationParts.of(null))
         assertEquals(DurationParts.Unknown, DurationParts.of(0))

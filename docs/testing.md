@@ -42,9 +42,10 @@ the remote's D-pad keys with `adb` and checks what is on screen and which item h
   name, and Check again keeps showing it while the permission is missing;
 - **Permission given** (the script runs the `appops` command the screen shows): Check again shows
   the choices, and the default of 1 minute is written to the TV;
-- **Choosing a time** with the remote (30 seconds, 90 seconds, 1 minute): the text at the top
+- **Choosing a time** with the remote (30 seconds, 90 seconds, 1 minute): the time in the header card
   changes and Android's real `screen_off_timeout` has that value;
-- **Keep this setting:** on, a value the TV changed is put back when the app opens; off, it is left
+- **Keep this setting:** left from the choices reaches the switch and right goes back to the first
+  choice; on, a value the TV changed is put back when the app opens; off, it is left
   alone;
 - **Restore the TV's setting:** the value from before the first change comes back (the item
   disappears afterwards);
