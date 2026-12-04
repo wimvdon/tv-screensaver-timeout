@@ -311,6 +311,9 @@ private fun TimeoutContent(
         }
     }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    // "Restore" disappears when it is used, while it has the focus: give the focus to the choices.
+    val canRestore = settings.originalMs != null
+    LaunchedEffect(canRestore) { if (!canRestore) runCatching { first.requestFocus() } }
 }
 
 /** The app's main switch, as a coloured pill: filled while on, and primary while it has the focus. */

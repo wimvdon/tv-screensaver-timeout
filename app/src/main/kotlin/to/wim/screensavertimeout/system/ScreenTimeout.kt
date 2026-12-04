@@ -2,6 +2,8 @@ package to.wim.screensavertimeout.system
 
 import android.content.Context
 import android.provider.Settings
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import to.wim.screensavertimeout.data.SettingsStore
 import to.wim.screensavertimeout.logic.Outcome
 import to.wim.screensavertimeout.logic.Step
@@ -32,15 +34,19 @@ class ScreenTimeout(private val context: Context) {
 
     private suspend fun carryOut(step: Step): Outcome {
         val value = step.write ?: return step.outcome
-        val written =
-            try {
-                Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, value)
-            } catch (e: SecurityException) {
-                return Outcome.NoPermission
-            }
-        if (!written) return Outcome.NoPermission
-        step.rememberOriginal?.let { store.setOriginal(it) }
-        if (step.forgetOriginal) store.setOriginal(null)
-        return step.outcome
+        // Not cancellable: leaving the screen between the write and remembering the TV's own value
+        // would lose that value, and with it the way back.
+        return withContext(NonCancellable) {
+            val written =
+                try {
+                    Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, value)
+                } catch (e: SecurityException) {
+                    false
+                }
+            if (!written) return@withContext Outcome.NoPermission
+            step.rememberOriginal?.let { store.setOriginal(it) }
+            if (step.forgetOriginal) store.setOriginal(null)
+            step.outcome
+        }
     }
 }

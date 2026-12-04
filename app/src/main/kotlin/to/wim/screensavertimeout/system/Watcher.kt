@@ -9,6 +9,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -68,11 +69,18 @@ class ReapplyJob : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         scope.launch {
-            ScreenTimeout(applicationContext).reapply()
-            if (params.jobId == Watcher.JOB_ON_CHANGE && SettingsStore(applicationContext).current().keepSet) {
-                Watcher.watchChanges(applicationContext)
+            try {
+                runCatching { ScreenTimeout(applicationContext).reapply() }
+                // Watch again even when putting the value back failed, so one failure can't end
+                // the watching. Last, because scheduling a job again stops its current run.
+                if (params.jobId == Watcher.JOB_ON_CHANGE && SettingsStore(applicationContext).current().keepSet) {
+                    Watcher.watchChanges(applicationContext)
+                }
+            } catch (e: IOException) {
+                // The stored settings can't be read right now; the next start of the TV tries again.
+            } finally {
+                jobFinished(params, false)
             }
-            jobFinished(params, false)
         }
         return true
     }
