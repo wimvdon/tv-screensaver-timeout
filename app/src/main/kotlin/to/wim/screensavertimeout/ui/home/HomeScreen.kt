@@ -177,7 +177,7 @@ private fun TimeoutContent(
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
 }
 
-/** DESIGN.md "Empty and setup states", drawn with TV Material: the screen can't work yet. */
+/** Setup-needed state, drawn with TV Material: the screen can't work yet. */
 @Composable
 private fun PermissionNeeded(
     packageName: String,

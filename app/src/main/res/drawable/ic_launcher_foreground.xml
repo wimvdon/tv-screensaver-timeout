@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Screensaver Timeout: a crescent moon on its own (DESIGN.md "This app"). Gradient #B388FF →
-     #7C4DFF → #4527A0. The outer group is the family's shared padding: the moon is centred and its
+<!-- Screensaver Timeout: a crescent moon on its own (see docs/design.md). Gradient #B388FF →
+     #7C4DFF → #4527A0. The outer group is the padding: the moon is centred and its
      furthest point lies 26.3 from the middle of the 108 canvas. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
