@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Screensaver Timeout</string>
     <string name="now_starts_after">L’économiseur d’écran Google TV démarre après %1$s.</string>
+    <string name="now_starts_label">L’économiseur d’écran Google TV démarre après</string>
     <string name="current_unknown">Le téléviseur n’indique pas quand son économiseur d’écran démarre.</string>
     <string name="philips_note">L’économiseur d’écran Philips démarre après environ 2 minutes.</string>
     <string name="section_start_after">Démarrer l’économiseur après</string>

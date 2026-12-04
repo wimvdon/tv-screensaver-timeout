@@ -30,6 +30,7 @@ app/src/main/kotlin/<package>/
   data/                    DataStore.
   system/                  Android system access: the setting, boot receiver, jobs.
   ui/theme/Theme.kt        Material 3 theme (light/dark, dynamic colour).
+  ui/theme/Tiles.kt        The grouped tiles and the tones and shapes of the look.
   ui/<feature>/            One folder per screen/feature:
     <Feature>Screen.kt       Composables: display state, forward clicks. No logic.
     <Feature>….kt            Plain Kotlin logic (no Android types) → unit tested.

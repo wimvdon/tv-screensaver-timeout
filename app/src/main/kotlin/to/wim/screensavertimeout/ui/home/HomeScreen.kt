@@ -1,22 +1,26 @@
 package to.wim.screensavertimeout.ui.home
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,29 +32,47 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
+import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Icon
-import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.RadioButton
+import androidx.tv.material3.RadioButtonDefaults
+import androidx.tv.material3.Surface
 import androidx.tv.material3.Switch
+import androidx.tv.material3.SwitchDefaults
 import androidx.tv.material3.Text
+import androidx.tv.material3.SelectableSurfaceDefaults
 import kotlinx.coroutines.launch
 import to.wim.screensavertimeout.R
 import to.wim.screensavertimeout.logic.DurationParts
-import to.wim.screensavertimeout.logic.TimeoutSettings
+import to.wim.screensavertimeout.logic.ScreenLayout
+import to.wim.screensavertimeout.logic.TilePosition
 import to.wim.screensavertimeout.logic.Timeouts
+import to.wim.screensavertimeout.ui.theme.GroupTile
+import to.wim.screensavertimeout.ui.theme.Look
+
+/** Room around the tiles, so a focused tile can grow without being cut off by the scroll area. */
+private val Gutter = 12.dp
+private val SideWidth = 372.dp
 
 /** The one screen. [resumes] changes each time the app comes to the front. */
 @Composable
@@ -84,8 +106,7 @@ fun HomeScreen(resumes: Int) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 48.dp, vertical = 27.dp),
+            .background(MaterialTheme.colorScheme.background),
     ) {
         if (canWrite) {
             TimeoutContent(
@@ -105,6 +126,102 @@ fun HomeScreen(resumes: Int) {
     }
 }
 
+/**
+ * The page: the title, a header card and [side] on the left, [main] on the right. With much larger
+ * text the two no longer fit beside each other and everything becomes one scrolling column.
+ * 48 × 27 dp stays free around it for TV overscan.
+ */
+@Composable
+private fun Page(
+    header: @Composable () -> Unit,
+    side: (@Composable () -> Unit)?,
+    main: @Composable ColumnScope.() -> Unit,
+) {
+    val scroll = rememberScrollState()
+    if (ScreenLayout.twoColumns(LocalDensity.current.fontScale)) {
+        Row(
+            Modifier
+                .fillMaxSize()
+                .padding(start = 48.dp, top = 27.dp, end = 48.dp - Gutter, bottom = 27.dp),
+            horizontalArrangement = Arrangement.spacedBy(44.dp - Gutter),
+        ) {
+            Column(Modifier.width(SideWidth).fillMaxHeight()) {
+                Title()
+                Spacer(Modifier.height(24.dp))
+                header()
+                if (side != null) {
+                    Spacer(Modifier.height(14.dp))
+                    side()
+                }
+                Spacer(Modifier.weight(1f))
+                Footer()
+            }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .verticalScroll(scroll)
+                    .padding(start = Gutter, top = 68.dp, end = Gutter, bottom = Gutter),
+                content = main,
+            )
+        }
+    } else {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(scroll)
+                .padding(horizontal = 48.dp, vertical = 27.dp)
+                .widthIn(max = 720.dp),
+        ) {
+            Title()
+            Spacer(Modifier.height(24.dp))
+            header()
+            Spacer(Modifier.height(24.dp))
+            main()
+            if (side != null) {
+                Spacer(Modifier.height(24.dp))
+                side()
+            }
+            Spacer(Modifier.height(24.dp))
+            Footer()
+        }
+    }
+}
+
+@Composable
+private fun Title() {
+    Text(
+        stringResource(R.string.app_name),
+        style = MaterialTheme.typography.displaySmall,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.semantics { heading() },
+    )
+}
+
+/** The illustrated card at the top of the left column. */
+@Composable
+private fun HeaderCard(
+    illustration: Int,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(Look.Tile, Look.Card)
+            .padding(22.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painterResource(illustration),
+            contentDescription = null,
+            modifier = Modifier.width(104.dp),
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+    }
+}
+
 @Composable
 private fun TimeoutContent(
     state: HomeState,
@@ -113,71 +230,163 @@ private fun TimeoutContent(
     onRestore: () -> Unit,
 ) {
     val first = remember { FocusRequester() }
-    val settings: TimeoutSettings = state.settings
-    LazyColumn(
-        Modifier.width(720.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(bottom = 24.dp),
+    val settings = state.settings
+    val now = durationText(state.currentMs)
+    val nowSentence = if (now == null) stringResource(R.string.current_unknown) else stringResource(R.string.now_starts_after, now)
+    Page(
+        header = {
+            // Read out as one sentence; shown as a label with the time large below it.
+            HeaderCard(
+                R.drawable.ill_tv_moon,
+                Modifier.clearAndSetSemantics { contentDescription = nowSentence },
+            ) {
+                if (now == null) {
+                    Text(nowSentence, style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text(
+                        stringResource(R.string.now_starts_label),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(now, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        },
+        // Right from the switch always lands on the first choice, wherever the switch sits.
+        side = {
+            KeepSetPill(
+                checked = settings.keepSet,
+                onChange = onKeepSet,
+                modifier = Modifier.focusProperties { right = first },
+            )
+        },
     ) {
-        item {
-            Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() },
-                )
-                val now = durationText(state.currentMs)
-                Text(
-                    if (now == null) stringResource(R.string.current_unknown) else stringResource(R.string.now_starts_after, now),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Text(
-                    stringResource(R.string.philips_note),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+        SectionHeader(stringResource(R.string.section_start_after))
+        Column(verticalArrangement = Arrangement.spacedBy(Look.TileGap)) {
+            Timeouts.choices.forEachIndexed { index, ms ->
+                val selected = settings.targetMs == ms
+                GroupTile(
+                    position = TilePosition.of(index, Timeouts.choices.size),
+                    selected = selected,
+                    onClick = { onChoose(ms) },
+                    headline = { Text(durationText(ms).orEmpty()) },
+                    trailing = { focused ->
+                        val onTile = if (focused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+                        RadioButton(
+                            selected = selected,
+                            onClick = null,
+                            colors =
+                                RadioButtonDefaults.colors(
+                                    selectedColor = onTile,
+                                    unselectedColor = if (focused) onTile else MaterialTheme.colorScheme.onSurfaceVariant,
+                                ),
+                        )
+                    },
+                    modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
                 )
             }
         }
-        item { SectionHeader(stringResource(R.string.section_start_after)) }
-        items(Timeouts.choices) { ms ->
-            val selected = settings.targetMs == ms
-            ListItem(
-                selected = selected,
-                onClick = { onChoose(ms) },
-                headlineContent = { Text(durationText(ms).orEmpty()) },
-                trailingContent = { RadioButton(selected = selected, onClick = null) },
-                modifier = if (ms == Timeouts.choices.first()) Modifier.focusRequester(first) else Modifier,
-            )
-        }
-        item { Spacer(Modifier.height(8.dp)) }
-        item {
-            ListItem(
-                selected = false,
-                onClick = { onKeepSet(!settings.keepSet) },
-                headlineContent = { Text(stringResource(R.string.keep_set_title)) },
-                supportingContent = { Text(stringResource(R.string.keep_set_summary)) },
-                trailingContent = { Switch(checked = settings.keepSet, onCheckedChange = null) },
-            )
-        }
+        Text(
+            stringResource(R.string.philips_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, top = 10.dp, end = 16.dp),
+        )
         val original = settings.originalMs
         if (original != null) {
-            item {
-                ListItem(
-                    selected = false,
-                    onClick = onRestore,
-                    headlineContent = { Text(stringResource(R.string.restore_title)) },
-                    supportingContent = {
-                        Text(stringResource(R.string.restore_summary, durationText(original).orEmpty()))
-                    },
-                )
-            }
+            Spacer(Modifier.height(24.dp))
+            GroupTile(
+                position = TilePosition.Only,
+                onClick = onRestore,
+                headline = { Text(stringResource(R.string.restore_title)) },
+                supporting = { Text(stringResource(R.string.restore_summary, durationText(original).orEmpty())) },
+                leading = {
+                    Icon(
+                        painterResource(R.drawable.ic_restore),
+                        contentDescription = null,
+                        modifier = Modifier.align(Alignment.Center).size(24.dp),
+                    )
+                },
+            )
         }
-        item { Footer() }
     }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
 }
 
-/** Setup-needed state, drawn with TV Material: the screen can't work yet. */
+/** The app's main switch, as a coloured pill: filled while on, and primary while it has the focus. */
+@Composable
+private fun KeepSetPill(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        selected = checked,
+        onClick = { onChange(!checked) },
+        modifier =
+            modifier.fillMaxWidth().semantics {
+                role = Role.Switch
+                toggleableState = ToggleableState(checked)
+            },
+        interactionSource = interactions,
+        shape = SelectableSurfaceDefaults.shape(shape = Look.Pill),
+        colors =
+            SelectableSurfaceDefaults.colors(
+                containerColor = Look.Tile,
+                contentColor = scheme.onSurface,
+                focusedContainerColor = scheme.primary,
+                focusedContentColor = scheme.onPrimary,
+                pressedContainerColor = scheme.primary,
+                pressedContentColor = scheme.onPrimary,
+                selectedContainerColor = scheme.primaryContainer,
+                selectedContentColor = scheme.onPrimaryContainer,
+                focusedSelectedContainerColor = scheme.primary,
+                focusedSelectedContentColor = scheme.onPrimary,
+                pressedSelectedContainerColor = scheme.primary,
+                pressedSelectedContentColor = scheme.onPrimary,
+            ),
+        scale =
+            SelectableSurfaceDefaults.scale(
+                focusedScale = Look.FOCUS_SCALE,
+                focusedSelectedScale = Look.FOCUS_SCALE,
+            ),
+    ) {
+        Row(
+            Modifier.padding(start = 26.dp, top = 14.dp, end = 22.dp, bottom = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    stringResource(R.string.keep_set_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(stringResource(R.string.keep_set_summary), style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = null,
+                colors =
+                    if (focused) {
+                        SwitchDefaults.colors(
+                            checkedThumbColor = scheme.primary,
+                            checkedTrackColor = scheme.onPrimary,
+                            uncheckedThumbColor = scheme.onPrimary,
+                            uncheckedTrackColor = scheme.primary,
+                            uncheckedBorderColor = scheme.onPrimary,
+                        )
+                    } else {
+                        SwitchDefaults.colors(
+                            checkedThumbColor = scheme.onPrimary,
+                            checkedTrackColor = scheme.primary,
+                        )
+                    },
+            )
+        }
+    }
+}
+
+/** Setup-needed state: the screen can't work yet. Same page, with the steps on the right. */
 @Composable
 private fun PermissionNeeded(
     packageName: String,
@@ -186,70 +395,78 @@ private fun PermissionNeeded(
     onOpenSettings: () -> Unit,
 ) {
     val first = remember { FocusRequester() }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(
-            Modifier.widthIn(max = 560.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Box(
-                Modifier
-                    .padding(bottom = 8.dp)
-                    .size(72.dp)
-                    .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_lock),
-                    contentDescription = null,
-                    modifier = Modifier.size(36.dp),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+    Page(
+        header = {
+            HeaderCard(R.drawable.ill_tv_lock) {
+                Text(
+                    stringResource(R.string.setup_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.semantics { heading() },
                 )
             }
-            Text(
-                stringResource(R.string.setup_title),
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                stringResource(R.string.setup_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+        },
+        side = null,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(Look.Tile, RoundedCornerShape(Look.GroupCorner))
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(stringResource(R.string.setup_body), style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.adb_command, packageName),
                 style = MaterialTheme.typography.bodyMedium,
                 fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier =
                     Modifier
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.background, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
             )
             if (noSettingsScreen) {
                 Text(
                     stringResource(R.string.no_settings_screen),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
                 )
             }
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = onCheckAgain, modifier = Modifier.focusRequester(first)) {
-                    Text(stringResource(R.string.action_check_again))
-                }
-                if (!noSettingsScreen) {
-                    OutlinedButton(onClick = onOpenSettings) {
-                        Text(stringResource(R.string.action_open_settings))
-                    }
-                }
+        }
+        Row(
+            Modifier.padding(start = 4.dp, top = 22.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SetupButton(stringResource(R.string.action_check_again), onCheckAgain, Modifier.focusRequester(first))
+            if (!noSettingsScreen) {
+                SetupButton(stringResource(R.string.action_open_settings), onOpenSettings)
             }
         }
     }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+}
+
+/** A tonal button that takes the primary colour while it has the focus, like the tiles. */
+@Composable
+private fun SetupButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        colors =
+            ButtonDefaults.colors(
+                containerColor = scheme.surfaceVariant,
+                contentColor = scheme.onSurface,
+                focusedContainerColor = scheme.primary,
+                focusedContentColor = scheme.onPrimary,
+                pressedContainerColor = scheme.primary,
+                pressedContentColor = scheme.onPrimary,
+            ),
+    ) {
+        Text(text)
+    }
 }
 
 @Composable
@@ -258,7 +475,7 @@ private fun SectionHeader(text: String) {
         text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, top = 8.dp).semantics { heading() },
+        modifier = Modifier.padding(start = 16.dp, bottom = 10.dp).semantics { heading() },
     )
 }
 
@@ -270,7 +487,7 @@ private fun Footer() {
         stringResource(R.string.footer, stringResource(R.string.app_name), version),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier.padding(start = 4.dp),
     )
 }
 

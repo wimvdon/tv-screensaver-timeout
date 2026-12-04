@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Header illustration: a TV showing the icon's crescent moon (see docs/design.md). The app is
+     always dark, so the colours are the dark scheme's own. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="132dp"
+    android:height="104dp"
+    android:viewportWidth="132"
+    android:viewportHeight="104">
+    <path
+        android:fillColor="#FF141318"
+        android:pathData="M14,4h104a10,10 0 0 1 10,10v60a10,10 0 0 1 -10,10H14a10,10 0 0 1 -10,-10V14a10,10 0 0 1 10,-10z"
+        android:strokeColor="#FF938F99"
+        android:strokeWidth="2.5" />
+    <path
+        android:pathData="M46,98h40M66,84v14"
+        android:strokeColor="#FF938F99"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+    <group
+        android:scaleX="0.6"
+        android:scaleY="0.6"
+        android:translateX="34"
+        android:translateY="12">
+        <path android:pathData="M54.72,24.01 A30,30 0 1,0 82.6,63.05 A24,24 0 1,1 54.72,24.01 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="84"
+                    android:endY="84"
+                    android:startX="24"
+                    android:startY="24"
+                    android:type="linear">
+                    <item android:color="#FFB388FF" android:offset="0" />
+                    <item android:color="#FF7C4DFF" android:offset="0.5" />
+                    <item android:color="#FF4527A0" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+    <path
+        android:fillColor="#FFCDBDFF"
+        android:pathData="M96,24a2,2 0 1,0 4,0a2,2 0 1,0 -4,0zM106.5,46a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0zM24.5,30a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0z" />
+</vector>
